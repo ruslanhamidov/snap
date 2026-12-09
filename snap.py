@@ -1,6 +1,6 @@
-import os, sys, json
-from helpers import generate_hash, middleware
-import config
+from helpers import generate_hash, middleware, check_file
+import config, json, sys, os
+
 
 def snap_help(command):
     ...
@@ -19,7 +19,7 @@ def get_snap_user():
 @middleware
 def snap_name(name):
     path = f"{config.DIR}/user.json"
-    if os.path.isfile(path) and os.path.getsize(path) > 0:
+    if check_file(path):
         with open(path, "r+") as f:
             data = json.load(f)
             print(data)
@@ -36,7 +36,7 @@ def snap_name(name):
 @middleware
 def snap_email(email):
     path = f"{config.DIR}/user.json"
-    if os.path.isfile(path) and os.path.getsize(path) > 0:
+    if check_file(path):
         with open(path, "r+") as f:
             data = json.load(f)
             data['email'] = email
@@ -53,7 +53,7 @@ def snap_email(email):
 def snap_add(file):
     path = f"{config.DIR}/staging.json"
     arr = []
-    if os.path.isfile(path) and os.path.getsize(path) > 0:
+    if check_file(path):
         with open(path, "r+") as f:
             data = json.load(f)
             arr = data['files']
@@ -72,7 +72,7 @@ def snap_add(file):
 @middleware
 def snap_check_staging():
     path = f"{config.DIR}/staging.json"
-    if os.path.isfile(path) and os.path.getsize(path) > 0:
+    if check_file(path):
         with open(path, "r") as f:
             data = json.load(f)
             for file in data["files"]:
@@ -87,7 +87,7 @@ def snap_commit(message):
 
     path = f"{config.DIR}/staging.json"
     commit = {}
-    if os.path.isfile(path) and os.path.getsize(path) > 0:
+    if check_file(path):
         with open(path, "r") as f:
             data = json.load(f)
             commit["files"] = data["files"]
@@ -99,19 +99,30 @@ def snap_commit(message):
     with open(f"{config.DIR}/{generate_hash(message)}.json", "w") as f:
         json.dump(commit, f)
 
+if len(sys.argv) < 2:
+    sys.exit(1)
+
 command = sys.argv[1]
 match command:
     case "init":
         snap_init()
     case "add":
+        if len(sys.argv) < 3:
+            sys.exit(1)
         snap_add(sys.argv[2])
     case "staging":
         snap_check_staging()
     case "commit":
+        if len(sys.argv) < 3:
+            sys.exit(1)
         snap_commit(sys.argv[2])
     case "username":
+        if len(sys.argv) < 3:
+            sys.exit(1)
         snap_name(sys.argv[2])
     case "email":
+        if len(sys.argv) < 3:
+            sys.exit(1)
         snap_email(sys.argv[2])
     case "help":
         ...

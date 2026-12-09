@@ -12,3 +12,6 @@ def middleware(func):
 
 def generate_hash(message):
     return hashlib.sha256(f"{config.DATE + message}".encode()).hexdigest()
+
+def check_file(path):
+    return True if os.path.isfile(path) and os.path.getsize(path) > 0 else False
